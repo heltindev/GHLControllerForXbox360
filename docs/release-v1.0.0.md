@@ -1,27 +1,45 @@
 # GHLController R5 - v1.0.0
 
-The existing release has been refreshed with the simplified two-button panel.
+Play Guitar Hero Live on an RGH/JTAG Xbox 360 using a regular Xbox 360 controller. The official plugin is completely free and open source.
 
 ## What's included
 
-- Six-fret gamepad mapping for Guitar Hero Live on Xbox 360.
-- Two separate buttons: Controller + Auto Strum and Controller + Manual Strum.
-- English (default), Brazilian Portuguese and Spanish setup at every new game session, followed by the free-project notice.
-- Clear, grouped controller instructions and developer credit in each language.
-- Y+B opens the panel; B cancels without changing the selected mode.
-- Original R5 panel title and English startup notification restored.
-- Physical guitars pass through; no disable or language-change button in the main panel.
-- Legacy panel-state cleanup limited to six known files. Diagnostic log: `Hdd1:\Plugin\GHLController\log.txt`.
-- Open-source Visual Studio 2010 project, GPL-3.0.
+- **Standard controller support:** play without a dedicated guitar controller.
+- **Six-fret mapping:** black frets (LB, RB, X) and white frets (LT, RT, A).
+- **Auto Strum:** press a fret to generate a strum; release and press again for repeated notes.
+- **Manual Strum:** hold the required frets and strum using D-pad up/down; the D-pad also handles open notes.
+- **Hero Power and Whammy:** Y activates Hero Power; the right stick controls Whammy.
+- **Game menu controls:** D-pad up/down to navigate, LB to select, B to go back, START to pause.
+- **Native two-button configuration panel:** choose Auto Strum or Manual Strum directly.
+- **Three languages:** English (default), Brazilian Portuguese and Spanish, selected when the game starts.
+- **Session-based setup:** language selection and free-project notice appear on each new game session.
+- **Quick access:** press Y + B simultaneously to reopen the panel; B cancels without changing the current mode.
+- **Startup notification:** English notification with the Y + B shortcut.
+- **Physical guitar passthrough:** genuine guitar controllers are not translated.
+- **Safe, targeted cleanup:** only six known obsolete panel-state files are removed; no system or game cache is cleared.
+- **Diagnostic logging:** `Hdd1:\Plugin\GHLController\log.txt`.
+- **Open source:** C++ source, Visual Studio 2010 project, build scripts and regression tests under GPL-3.0.
+
+Language selection is available at game startup, not in the main panel. To change language, exit and relaunch the game. To disable the plugin, clear its DashLaunch slot and fully restart.
 
 ## Installation and updates
 
-Download **GHLController.xex** and copy it to `Hdd1:\Plugin\GHLController.xex` (or the exact existing DashLaunch plugin path). Save launch.ini if the path changes and fully power-cycle the console. See the [illustrated installation guide](https://github.com/heltindev/GHLControllerForXbox360#installation--step-by-step).
+1. Download **GHLController.xex** from Assets.
+2. Copy it to `Hdd1:\Plugin\GHLController.xex` or the exact active DashLaunch plugin path.
+3. Select it in a free DashLaunch slot if installing for the first time, and save launch.ini.
+4. Fully power-cycle the console, then launch Guitar Hero Live.
 
-To verify the update, check for two separate mode buttons or `plugin_started_r6_two_buttons` in the log.
+[Illustrated installation and controller guide](https://github.com/heltindev/GHLControllerForXbox360#readme)
 
-Supported profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706). RGH/JTAG only; offline/local play recommended. Host tests and the real SDK build passed, including Retail-format inspection. Physical-console validation of the new panel is pending.
+## Compatibility and validation
 
-SHA-256: `74a5da639be69ff313838d0ad1dde4878777f1045d8831cdcd6e9127d69dbc41`
+- RGH/JTAG Xbox 360; offline/local play recommended.
+- Verified profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706).
+- PC regression tests, both local native fixtures, real Xbox 360 SDK compilation and Retail XEX inspection passed.
+- Physical-console confirmation of the latest compilation has not been recorded.
 
-Developed by **@heltonleiras**. Official downloads are free. If you paid for this plugin, we recommend requesting a refund from the seller.
+Latest build: 2026-12-03, 18:33:05 (Brazil time). Verify the two mode buttons or the `plugin_started_r6_two_buttons` log event.
+
+SHA-256: `06ff43d35bc03535b4f9e83569f79a2235ceaec0b5623df01ebd776293faccf2`
+
+Developed by **@heltonleiras**. If you paid for this plugin, we recommend requesting a refund from the seller.
