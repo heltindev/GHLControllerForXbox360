@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<ItemGroup>
+<Filter Include="Source"><UniqueIdentifier>{0C1864A7-1E93-4DA6-BC09-21D15AA23001}</UniqueIdentifier></Filter>
+<Filter Include="Headers"><UniqueIdentifier>{0C1864A7-1E93-4DA6-BC09-21D15AA23002}</UniqueIdentifier></Filter>
+<Filter Include="Build and tests"><UniqueIdentifier>{0C1864A7-1E93-4DA6-BC09-21D15AA23003}</UniqueIdentifier></Filter>
+</ItemGroup>
+<ItemGroup><ClCompile Include="plugin.cpp"><Filter>Source</Filter></ClCompile><ClInclude Include="input_adapter.h"><Filter>Headers</Filter></ClInclude><ClInclude Include="native_profiles.h"><Filter>Headers</Filter></ClInclude><ClInclude Include="panel_setup.h"><Filter>Headers</Filter></ClInclude><ClInclude Include="panel_text.h"><Filter>Headers</Filter></ClInclude><None Include="plugin.xml"><Filter>Build and tests</Filter></None><None Include="build.ps1"><Filter>Build and tests</Filter></None><None Include="test.ps1"><Filter>Build and tests</Filter></None><None Include="adapter_tests.cpp"><Filter>Build and tests</Filter></None><None Include="verify_retail.py"><Filter>Build and tests</Filter></None></ItemGroup>
+</Project>

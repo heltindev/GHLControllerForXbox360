@@ -70,3 +70,10 @@ Testing/
 # Local Xbox builds
 /controller/Release/
 /controller/build/
+
+/Visual Studio 2010/Release/
+/Visual Studio 2010/build/
+/Visual Studio 2010/*.suo
+/Visual Studio 2010/*.user
+/Visual Studio 2010/*.sdf
+/Visual Studio 2010/ipch/

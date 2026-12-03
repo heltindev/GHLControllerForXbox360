@@ -1,115 +1,159 @@
-# GHLController for Xbox 360
+<div align="center">
 
-**Play Guitar Hero Live with a regular Xbox 360 controller — no guitar required.**
+<img src="docs/banner.svg" alt="GHLController for Xbox 360 — six frets, one gamepad" width="100%">
 
-[Download the latest release](https://github.com/heltindev/GHLControllerForXbox360/releases/latest) · [Report an issue](https://github.com/heltindev/GHLControllerForXbox360/issues) · [Build from source](#building-from-source)
+[![Download](https://img.shields.io/badge/Download-GHLController.xex-4C9A48?style=for-the-badge)](https://github.com/heltindev/GHLControllerForXbox360/releases/download/v1.0.0/GHLController.xex)
+[![Release](https://img.shields.io/github/v/release/heltindev/GHLControllerForXbox360?style=for-the-badge)](https://github.com/heltindev/GHLControllerForXbox360/releases/latest)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
-Developed by **@heltonleiras** ([GitHub: heltindev](https://github.com/heltindev)). This is a free, unofficial, community-made homebrew plugin. If you paid someone for this plugin, we recommend requesting a refund from the seller.
+**Play Guitar Hero Live with a standard Xbox 360 controller.**
+
+[Installation](#installation--step-by-step) · [Controls](#controller-guide) · [Build from source](#build-from-source) · [Troubleshooting](#troubleshooting)
+
+</div>
+
+> [!IMPORTANT]
+> This community-made plugin is free. If you paid for it, we recommend requesting a refund from the seller. Developed by **@heltonleiras**.
 
 ## Features
 
-- Six-fret mapping for a standard Xbox 360 gamepad.
-- Auto Strum and Manual Strum modes.
-- Physical guitars pass through without gamepad translation.
-- Native configuration panel in **English (default)**, **Brazilian Portuguese**, and **Spanish**.
-- Language and free-project acknowledgement are session-only. Both screens appear on each new game launch; the selected language is kept for that session.
-- Startup notification in English and **Y + B** shortcut to reopen the panel.
-- Open source under [GPL-3.0](LICENSE).
+| Play your way | Built for the community |
+| --- | --- |
+| Six-fret gamepad mapping | Free and open source (GPL-3.0) |
+| Auto Strum and Manual Strum | English, Brazilian Portuguese and Spanish |
+| Hero Power, Whammy and open notes | Native two-button options panel |
+| D-pad game menu navigation | Y + B shortcut and startup notification |
+| Physical guitar passthrough | Visual Studio 2010 source project |
 
 ## Requirements
 
-- An Xbox 360 with RGH/JTAG and working DashLaunch.
-- A standard Xbox 360 controller.
-- Your own copy of Guitar Hero Live for Xbox 360.
-- Internal HDD (recommended for the documented installation and log output).
-- Supported game profiles: Title ID `41560920`, Media ID `7B22125D`, base version 6 or TU7 (execution version `0x706`). Other media IDs or updates are not supported by this build.
+- Xbox 360 with RGH/JTAG and a working DashLaunch installation.
+- Your own copy of Guitar Hero Live for Xbox 360 and a standard Xbox 360 controller.
+- Internal HDD recommended for installation and diagnostic logging.
 
-This plugin is not for an unmodified retail console, Xbox One, PlayStation or PC. Intended for offline/local play; Xbox Live compatibility is not claimed.
+| Supported game profiles | Value |
+| --- | --- |
+| Title ID | `41560920` |
+| Media ID | `7B22125D` |
+| Base execution version | `6` |
+| Title update | TU7 (`0x706`) |
+
+Other media IDs and versions are not verified by this build. Not for an unmodified retail Xbox 360, Xbox One, PlayStation or PC. Offline/local play is recommended; Xbox Live compatibility is not claimed.
 
 ## Installation — step by step
 
-1. Open the [latest release](https://github.com/heltindev/GHLControllerForXbox360/releases/latest) and download **GHLController.xex** under Assets. Do not download the source ZIP unless you want to build it.
-2. Copy the XEX to a USB drive, or use your existing FTP/file transfer method.
-3. On the Xbox, open Aurora or another file manager. Create a folder named `Plugin` on the internal hard drive if needed.
-4. Copy the file into `Hdd:\Plugin\GHLController.xex`. The drive may be shown as Hdd1 in your file manager.
-5. Open **DashLaunch**. Back up your current launch.ini before making changes.
-6. Expand **Plugins**, highlight a free slot (plugin1 through plugin5), and press A to browse. Select the XEX you just copied. Do not replace an existing plugin that you need, and do not load two GHLController versions at once.
-7. Press RB to reach the save/load page, highlight the device that contains the active launch.ini, and press X to save. Check the on-screen button legend; do not merely exit without saving.
-8. Restart the console completely. Launch Guitar Hero Live normally.
-9. Each time you enter Guitar Hero Live, choose English, Brazilian Portuguese or Spanish, acknowledge the free-project notice, then choose the controller mode. Reopening the panel in the same game session skips completed setup.
+<img src="docs/install.svg" alt="Illustrated DashLaunch setup" width="100%">
 
-![Illustrated DashLaunch installation flow](docs/install.svg)
+1. Download **[GHLController.xex](https://github.com/heltindev/GHLControllerForXbox360/releases/download/v1.0.0/GHLController.xex)** from the latest release. You do not need the source ZIP to play.
+2. Transfer the file to your Xbox using USB or your usual FTP method.
+3. In Aurora or another file manager, create the `Plugin` folder on the internal HDD if needed. Copy the file to `Hdd1:\Plugin\GHLController.xex`.
+4. Open **DashLaunch** and back up your existing launch.ini.
+5. Expand **Plugins**, select a free slot (plugin1–plugin5) and press A. Browse to `Hdd:\Plugin\GHLController.xex`. Do not overwrite another needed plugin.
+6. Press RB to reach the save/load page. Highlight the device containing your active launch.ini, press X to save, and check the on-screen button legend.
+7. Fully power off the console and turn it on again. Launch Guitar Hero Live.
 
-## How to play
+For updates, replace the XEX at the exact existing plugin path, avoid duplicate entries, and fully power-cycle the console.
 
-![Xbox 360 controller mapping and Y+B shortcut](docs/controller.svg)
+## Controller guide
 
-| Guitar fret | Left | Middle | Right |
-| --- | --- | --- | --- |
-| Black (top) | LB | RB | X |
-| White (bottom) | LT | RT | A |
+<img src="docs/controller.svg" alt="Xbox 360 controller mapping and Y plus B shortcut" width="100%">
 
-| Action | Controller input |
+| Fret row | Left | Middle | Right |
+| --- | :---: | :---: | :---: |
+| Black (top) | **LB** | **RB** | **X** |
+| White (bottom) | **LT** | **RT** | **A** |
+
+| Action | Button |
 | --- | --- |
-| Strum / open notes | D-pad up or down |
+| Manual strum / open notes | D-pad up or down |
 | Hero Power | Y |
 | Whammy | Right stick (vertical) |
-| Start / pause | START |
-| Navigate in game menus | D-pad up/down |
-| Select in game menus | LB |
-| Go back in game menus | B |
-| Open plugin options | Press Y and B together |
+| Navigate game menus | D-pad up/down |
+| Select / go back | LB / B |
+| Pause | START |
+| Open plugin panel | **Y + B simultaneously** |
 
-The game-menu controls above reflect the owner's physical-console testing; they are distinct from the Xbox system dialog, which uses its normal A/B controls.
+The game menu mapping is distinct from the native Xbox dialog, which uses its standard A/B controls.
 
-### Controller modes
+### Choose a mode
 
-- **Controller + Auto Strum:** pressing a new fret generates an automatic strum. Release and press again for repeated notes. Use the D-pad for manual strums/open notes.
-- **Controller + Manual Strum:** hold the required fret(s), then press D-pad up or down to strum.
-The panel offers only these two modes. Physical guitars pass through automatically; to disable the plugin for gamepads, remove its DashLaunch slot and restart the console.
+| Controller + Auto Strum | Controller + Manual Strum |
+| --- | --- |
+| Press a fret to generate an automatic strum. Release and press again for repeated notes. | Hold the required fret(s) and strum with D-pad up or down. |
 
-### Open the panel again
+The main panel has exactly two mode buttons. Press B to cancel without selecting a new mode. Physical guitars pass through without gamepad translation. To disable the plugin for gamepads, remove its DashLaunch entry and reboot.
 
-Press **Y + B simultaneously** while Guitar Hero Live is running. Release both buttons before opening the panel again. Select either mode to close the dialog, or press B to cancel without changing the mode. The English startup notification requests the same shortcut.
+### Languages and quick access
 
-### Language and setup
+At each new game session, choose English (default), Brazilian Portuguese or Spanish, then acknowledge the free-project notice. The language is kept in RAM for that session. Exit and relaunch the game to choose another language.
 
-Choose English, Brazilian Portuguese or Spanish when the game starts, then acknowledge the free-project notice. To change the language, exit the game and launch it again. Y+B opens only the two-button controller panel within the current session.
+Press **Y + B together** to reopen the main panel; release both buttons before using the shortcut again. The English startup notification also displays this shortcut.
 
-## Updating an existing installation
+## Build from source
 
-Replace the XEX in the exact active DashLaunch slot and fully power-cycle the console. The panel title is **GHLController R5** and the English startup notification is unchanged. Identify this build by its two separate mode buttons or the log event `plugin_started_r6_two_buttons` in `Hdd1:\Plugin\GHLController\log.txt`.
+Want to modify the plugin? All editable project files are in **[Visual Studio 2010](Visual%20Studio%202010/)**. [Download the current source ZIP](https://github.com/heltindev/GHLControllerForXbox360/archive/refs/heads/main.zip) to get the reorganized project.
 
-Only six legacy panel-state paths are cleaned (panel-v1.cfg and panel-v1.tmp in GuitarHeroLive, Plugin/GHLController and Plugin). No game/system cache, XEX, backup or log file is deleted by this cleanup.
+| File | Purpose |
+| --- | --- |
+| [GHLController.sln](Visual%20Studio%202010/GHLController.sln) | Open this in Visual Studio 2010 |
+| GHLController.vcxproj | C++ Makefile project and build configuration |
+| plugin.cpp | Runtime hooks, panel flow and logging |
+| input_adapter.h | Gamepad mapping and strum behavior |
+| panel_text.h / panel_setup.h | Translations, panel labels and session setup |
+| native_profiles.h | Supported game profile definitions |
+| adapter_tests.cpp / test.ps1 | Host regression tests |
+| build.ps1 / plugin.xml / verify_retail.py | Build, module configuration and XEX verification |
 
-## Troubleshooting and uninstalling
+### Quick build
 
-- **Nothing happens:** check the XEX path, free plugin slot, active launch.ini, full reboot, and supported game media/version. Check that the controller is connected.
-- **Controls do not work:** open the panel with Y+B and select an emulation mode; release the buttons before playing.
-- **Reset language/setup:** exit the game and launch it again. Language is kept in RAM for the current game session. Obsolete panel-v1.cfg and panel-v1.tmp files created by earlier builds are removed automatically at plugin startup; other console caches are untouched.
-- **Remove the plugin:** clear its slot in DashLaunch, save launch.ini, and reboot. Then delete the XEX if desired. Do not unload the resident module while the game is running.
-- **Boot issue:** use your established DashLaunch plugin recovery method or restore the backed-up launch.ini. Seek experienced help if you cannot reach the dashboard.
-- **Report a bug:** provide the game Title ID, Media ID, TU, controller mode, reproduction steps and relevant lines from `Hdd:\Plugin\GHLController\log.txt`. Remove any personal data before posting.
+Install Visual Studio 2010 C++ tools, a legitimately obtained Xbox 360 SDK, Python 3 and XexTool separately. Set the SDK and XexTool paths in your environment, then open the solution and choose **Release | Win32 → Build Solution**. The Win32 configuration is the IDE wrapper; the actual target is Xbox 360 PowerPC.
 
-## Building from source
+For detailed setup, customization and testing, see the **[developer build guide](Visual%20Studio%202010/README.md)**.
 
-Open [GHLController.sln](controller/GHLController.sln) in **Visual Studio 2010**. It is a Makefile/NMake project that invokes the Xbox 360 cross-compiler through PowerShell.
+Output: `Visual Studio 2010/Release/GHLController.xex`.
 
-Prerequisites: a legitimately obtained Xbox 360 SDK (XDK), VS2010 C++ tools, Python 3, PowerShell, and a separately obtained XexTool. No SDK binaries, proprietary game files, console dumps or third-party tools are included.
+No proprietary SDK binaries, game files, dumps or third-party tools are distributed in this repository.
 
-Set `XDK_ROOT` and `XEXTOOL` to your local SDK directory and XexTool executable before opening Visual Studio. Select Release | Win32 and Build Solution; Win32 is the IDE project configuration, while the script targets Xbox 360 PowerPC. Alternatively, run from `controller`:
+## Troubleshooting
 
-```powershell
-.\build.ps1 -Xdk "C:\path\to\Xbox 360 SDK" -XexTool "C:\path\to\XexTool.exe"
-.\test.ps1
-```
+<details>
+<summary><b>The plugin does not load</b></summary>
 
-The validated Retail-format XEX is generated at `controller/Release/GHLController.xex`. Host logic tests run without game binaries. Optional native fixture checks require locally supplied fixtures; these are not distributed.
+Check the active DashLaunch plugin slot, file path, supported title/media/update and whether you fully powered off the console after replacing the file. Do not load two copies.
+</details>
 
-## Release status
+<details>
+<summary><b>How do I verify the latest build?</b></summary>
 
-The v1.0.0 release now contains the simplified two-button panel, with the visible R5 title. PC regression tests and real Xbox 360 SDK compilation and Retail-format validation passed. The new panel still needs physical-console confirmation. Compatibility is limited to the verified profiles listed above.
+The main panel title is GHLController R5 and it has two separate mode buttons. Check the event `plugin_started_r6_two_buttons` in `Hdd1:\Plugin\GHLController\log.txt`. Only obsolete panel-v1.cfg and panel-v1.tmp files in three known locations are removed by the legacy cleanup.
+</details>
 
-## License and disclaimer
+<details>
+<summary><b>How do I uninstall?</b></summary>
 
-The project source is licensed under GPL-3.0. The official download is free of charge. GPL-3.0 permits redistribution, including commercial redistribution, subject to its terms. Guitar Hero Live, Xbox and related trademarks belong to their respective owners. This project is not affiliated with Microsoft, Activision or the game's developers. Use at your own risk and keep a backup of your console configuration.
+Clear the GHLController slot in DashLaunch, save launch.ini, fully reboot, then delete the XEX if desired. Never unload the resident plugin during gameplay.
+</details>
+
+<details>
+<summary><b>How do I report an issue?</b></summary>
+
+Include Title ID, Media ID, title update, controller mode, reproduction steps and relevant log lines. Remove personal information before posting. [Open an issue](https://github.com/heltindev/GHLControllerForXbox360/issues/new).
+</details>
+
+## Release and validation
+
+The current public release is **[v1.0.0](https://github.com/heltindev/GHLControllerForXbox360/releases/latest)**. Host regression tests and real Xbox 360 SDK compilation passed; the latest binary's physical-console confirmation has not been recorded.
+
+## License & credits
+
+Developed by **@heltonleiras** ([heltindev](https://github.com/heltindev)). Source licensed under [GPL-3.0](LICENSE). Official downloads are free; the GPL permits redistribution, including commercial redistribution, subject to its terms.
+
+This unofficial project is not affiliated with Microsoft, Activision or the game's developers. Xbox and Guitar Hero Live trademarks belong to their respective owners.
+
+<div align="center">
+
+**Enjoy the music. Keep homebrew open.**
+
+[Download](https://github.com/heltindev/GHLControllerForXbox360/releases/latest) · [Report a bug](https://github.com/heltindev/GHLControllerForXbox360/issues) · [Developer guide](Visual%20Studio%202010/README.md)
+
+</div>
