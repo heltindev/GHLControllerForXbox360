@@ -11,8 +11,8 @@ Developed by **@heltonleiras** ([GitHub: heltindev](https://github.com/heltindev
 - Six-fret mapping for a standard Xbox 360 gamepad.
 - Auto Strum and Manual Strum modes.
 - Original guitar mode to disable controller emulation.
-- Native configuration panel in **English (default)** and **Brazilian Portuguese**.
-- Language and free-project acknowledgement saved on the internal HDD.
+- Native configuration panel in **English (default)**, **Brazilian Portuguese**, and **Spanish**.
+- Language and free-project acknowledgement are session-only. Both screens appear on each new game launch; change language at any time via the panel.
 - Startup notification in English and **Y + B** shortcut to reopen the panel.
 - Open source under [GPL-3.0](LICENSE).
 
@@ -21,7 +21,7 @@ Developed by **@heltonleiras** ([GitHub: heltindev](https://github.com/heltindev
 - An Xbox 360 with RGH/JTAG and working DashLaunch.
 - A standard Xbox 360 controller.
 - Your own copy of Guitar Hero Live for Xbox 360.
-- Internal HDD (required for the documented installation and persistent preferences).
+- Internal HDD (recommended for the documented installation and log output).
 - Supported game profiles: Title ID `41560920`, Media ID `7B22125D`, base version 6 or TU7 (execution version `0x706`). Other media IDs or updates are not supported by this build.
 
 This plugin is not for an unmodified retail console, Xbox One, PlayStation or PC. Intended for offline/local play; Xbox Live compatibility is not claimed.
@@ -36,7 +36,7 @@ This plugin is not for an unmodified retail console, Xbox One, PlayStation or PC
 6. Expand **Plugins**, highlight a free slot (plugin1 through plugin5), and press A to browse. Select the XEX you just copied. Do not replace an existing plugin that you need, and do not load two GHLController versions at once.
 7. Press RB to reach the save/load page, highlight the device that contains the active launch.ini, and press X to save. Check the on-screen button legend; do not merely exit without saving.
 8. Restart the console completely. Launch Guitar Hero Live normally.
-9. On first use, choose English or Brazilian Portuguese, acknowledge the free-project notice, then choose the controller mode. Subsequent openings skip the setup screens once the HDD preferences have been saved.
+9. Each time you enter Guitar Hero Live, choose English, Brazilian Portuguese or Spanish, acknowledge the free-project notice, then choose the controller mode. Reopening the panel in the same game session skips completed setup.
 
 ![Illustrated DashLaunch installation flow](docs/install.svg)
 
@@ -66,17 +66,21 @@ The game-menu controls above reflect the owner's physical-console testing; they 
 
 - **Controller + Auto Strum:** pressing a new fret generates an automatic strum. Release and press again for repeated notes. Use the D-pad for manual strums/open notes.
 - **Controller + Manual Strum:** hold the required fret(s), then press D-pad up or down to strum.
-- **Original guitar / disable:** turns off gamepad emulation for the selected player.
+- **Original guitar / disable:** select Language / More, then Original guitar / disable to turn off gamepad emulation for the selected player.
 
 ### Open the panel again
 
 Press **Y + B simultaneously** while Guitar Hero Live is running. Release both buttons before opening the panel again. Select a mode and close the system dialog normally. The English startup notification requests the same shortcut.
 
+### Change language during play
+
+Open the panel with Y+B, select **Language / More** (Idioma / Mais or Idioma / Mas), then **Change language** (Alterar idioma / Cambiar idioma). Select English, Brazilian Portuguese or Spanish. The main panel reopens in that language. The native dialog allows only three buttons, so Original guitar / disable is also in this submenu. The existing controller mode stays unchanged until you select a mode.
+
 ## Troubleshooting and uninstalling
 
 - **Nothing happens:** check the XEX path, free plugin slot, active launch.ini, full reboot, and supported game media/version. Check that the controller is connected.
 - **Controls do not work:** open the panel with Y+B and select an emulation mode; release the buttons before playing. The original guitar mode intentionally disables the adapter.
-- **Reset language/setup:** with the plugin disabled, delete `Hdd:\GuitarHeroLive\panel-v1.cfg`, then reboot and enable the plugin again.
+- **Reset language/setup:** exit the game and launch it again. Previous HDD language files are ignored; no manual file deletion is required.
 - **Remove the plugin:** clear its slot in DashLaunch, save launch.ini, and reboot. Then delete the XEX if desired. Do not unload the resident module while the game is running.
 - **Boot issue:** use your established DashLaunch plugin recovery method or restore the backed-up launch.ini. Seek experienced help if you cannot reach the dashboard.
 - **Report a bug:** provide the game Title ID, Media ID, TU, controller mode, reproduction steps and relevant lines from `Hdd:\GuitarHeroLive\log.txt`. Remove any personal data before posting.
@@ -98,7 +102,7 @@ The validated Retail-format XEX is generated at `controller/Release/GHLControlle
 
 ## Release status
 
-R5 Stable is the first public release (v1.0.0), designated stable by the project owner after console testing of the preceding R5 behavior. The final tutorial correction passed PC regression tests and Retail-format inspection; the final binary was not separately retested on hardware. Compatibility is limited to the verified profiles listed above.
+R5 Stable is the first public release (v1.0.0), designated stable by the project owner after console testing of the preceding R5 behavior. The v1.0.0 language/session refresh passed PC regression tests, Visual Studio 2010 project build and Retail-format inspection; the updated binary still needs physical-console validation. Compatibility is limited to the verified profiles listed above.
 
 ## License and disclaimer
 

@@ -38,8 +38,6 @@ static const ghl::NativeProfile* activeProfile=0;
 static unsigned int capsBranch=0,stateBranch=0;
 static bool storage=false;
 static volatile ghl::Onboarding onboarding=ghl::SetupRequired;
-static bool onboardingDirty=false;
-static const char* onboardingPath="GHLModHdd:\\GuitarHeroLive\\panel-v1.cfg";
 static PVOID uiThread=0;
 static DWORD uiEpoch=0,activeEpoch=0;
 static void delay(DWORD ms) {
@@ -73,49 +71,6 @@ static void mountStorage() {
         if(storage)return;
         delay(100);
     }
-}
-static void loadOnboarding() {
-    if(!storage)return;
-    FILE* f=fopen(onboardingPath,"rb");if(!f)return;
-    int value=fgetc(f),tail=fgetc(f);fclose(f);
-    onboarding=tail==EOF?ghl::decodeOnboarding(value):ghl::SetupRequired;
-    log("panel_setup_loaded",onboarding);
-}
-static void flushOnboarding() {
-    if(!onboardingDirty || !storage)return;
-    const char* temp="GHLModHdd:\\GuitarHeroLive\\panel-v1.tmp";
-    HANDLE f=CreateFileA(temp,GENERIC_WRITE,0,0,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
-    if(f==INVALID_HANDLE_VALUE) { log("panel_setup_save_failed",GetLastError());return; }
-    char value=ghl::encodeOnboarding(onboarding);
-    DWORD written=0;
-    bool ok=WriteFile(f,&value,1,&written,0)!=FALSE && written==1;
-    if(ok)ok=FlushFileBuffers(f)!=FALSE;
-    CloseHandle(f);
-    // Preserve the old valid setup until the replacement has been flushed.
-    if(ok && !MoveFileExA(temp,onboardingPath,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) {
-        // Some FATX implementations may reject replace/write-through rename.
-        // A flushed one-byte direct write is the compatibility fallback.
-        log("panel_setup_rename_fallback",GetLastError());
-        f=CreateFileA(onboardingPath,GENERIC_WRITE,0,0,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
-        ok=f!=INVALID_HANDLE_VALUE;
-        if(ok) {
-            written=0;
-            ok=WriteFile(f,&value,1,&written,0)!=FALSE && written==1;
-            if(ok)ok=FlushFileBuffers(f)!=FALSE;
-            CloseHandle(f);
-        }
-        DeleteFileA(temp);
-    }
-    if(ok) {
-        onboardingDirty=false;log("panel_setup_saved",onboarding);
-    } else {
-        log("panel_setup_save_failed",GetLastError());DeleteFileA(temp);
-    }
-}
-static void saveOnboarding(ghl::Onboarding value) {
-    onboarding=value;onboardingDirty=true;
-    if(!storage) { log("panel_setup_storage_unavailable");return; }
-    flushOnboarding();
 }
 static bool supportedTitle() {
     if(!currentTitle || !loaderState || !execution || currentTitle()!=0x41560920 || loaderState()!=5)return false;
@@ -281,52 +236,74 @@ static bool betweenPanels(DWORD user,DWORD epoch) {
     }
     return false;
 }
+static bool selectLanguage(DWORD user,DWORD epoch) {
+    LPCWSTR languages[]={L"English",L"Portugu\u00eas (Brasil)",L"Espa\u00f1ol"};
+    DWORD selected;
+    if(!showPanel(user,epoch,"panel_language_open",L"GHLController - Language / Idioma",
+        L"Choose your language / Escolha seu idioma / Elige tu idioma.\n\n@heltonleiras",
+        3,languages,selected))return false;
+    onboarding=ghl::selectLanguage(onboarding,selected);
+    log("panel_language_selected",selected);
+    return betweenPanels(user,epoch);
+}
 static DWORD chooseControllerBody(LPVOID parameter) {
     DWORD user=(DWORD)parameter,epoch=uiEpoch,selected=0xffffffff;
-    // Console-wide setup; only acknowledged steps are skipped on the next opening.
-    if(onboarding==ghl::SetupRequired) {
-        LPCWSTR languages[]={L"English",L"Portugu\u00eas (Brasil)"};
-        if(!showPanel(user,epoch,"panel_language_open",L"GHLController - Language / Idioma",
-            L"Choose your language / Escolha seu idioma.\n\nDeveloped by / Desenvolvido por @heltonleiras",
-            2,languages,selected))return 0;
-        saveOnboarding(selected==1?ghl::PortuguesePending:ghl::EnglishPending);
-        log("panel_language_selected",selected);
-        if(!betweenPanels(user,epoch))return 0;
-    }
-    bool pt=ghl::isPortuguese(onboarding);
+    if(onboarding==ghl::SetupRequired && !selectLanguage(user,epoch))return 0;
     if(!ghl::setupComplete(onboarding)) {
-        LPCWSTR notice[]={pt?L"Continuar":L"Continue"};
-        if(!showPanel(user,epoch,"panel_free_notice_open",pt?L"Projeto 100% gratuito":L"100% Free Project",
-            pt?L"Este plugin \u00e9 totalmente gratuito. Se voc\u00ea pagou por ele, recomendamos solicitar seu dinheiro de volta.\n\nDesenvolvido por @heltonleiras."
-              :L"This plugin is completely free. If you paid for it, we recommend asking the seller for a refund.\n\nDeveloped by @heltonleiras.",
-            1,notice,selected))return 0;
-        saveOnboarding(pt?ghl::PortugueseComplete:ghl::EnglishComplete);
+        const unsigned lang=ghl::language(onboarding);
+        LPCWSTR labels[]={L"Continue",L"Continuar",L"Continuar"};
+        LPCWSTR titles[]={L"100% Free Project",L"Projeto 100% gratuito",L"Proyecto 100% gratuito"};
+        LPCWSTR notices[]={
+            L"This plugin is completely free. If you paid for it, we recommend asking the seller for a refund.\n\nDeveloped by @heltonleiras.",
+            L"Este plugin \u00e9 totalmente gratuito. Se voc\u00ea pagou por ele, recomendamos solicitar seu dinheiro de volta.\n\nDesenvolvido por @heltonleiras.",
+            L"Este plugin es totalmente gratuito. Si pagaste por \u00e9l, te recomendamos solicitar un reembolso al vendedor.\n\nDesarrollado por @heltonleiras."};
+        if(!showPanel(user,epoch,"panel_free_notice_open",titles[lang],notices[lang],1,&labels[lang],selected))return 0;
+        onboarding=ghl::acknowledge(onboarding);
+        log("panel_free_notice_acknowledged",lang);
         if(!betweenPanels(user,epoch))return 0;
     }
-    else log("panel_setup_skipped",onboarding);
-    // Retry a failed write at the next explicit panel opening, without replaying setup.
-    flushOnboarding();
-    LPCWSTR english[]={L"Controller + Auto Strum",L"Controller + Manual Strum",L"Original guitar / disable"};
-    LPCWSTR portuguese[]={L"Controle + Auto Strum",L"Controle + palhetada manual",L"Guitarra original / desativar"};
-    // XShowMessageBoxUI supports plain text, not embedded images.
-    // Bracketed button labels are intentionally portable across Guide fonts.
-    LPCWSTR body=pt?
-        L"Desenvolvido por @heltonleiras\n\n"
-        L"PRETAS (cima): [LB]  [RB]  [X]\nBRANCAS (baixo): [LT]  [RT]  [A]\n"
-        L"Palhetada / notas abertas: direcional cima/baixo\nHero Power: [Y] | Whammy: anal\u00f3gico direito\n"
-        L"Menus do jogo: direcional cima/baixo navega.\n[LB] seleciona / [B] volta / [START] pausa.\n"
-        L"Auto Strum: solte e pressione para repetir notas.\n[Y] + [B]: abrir painel.\n\nEscolha o modo abaixo:"
-        :
-        L"Developed by @heltonleiras\n\n"
-        L"BLACK (top): [LB]  [RB]  [X]\nWHITE (bottom): [LT]  [RT]  [A]\n"
-        L"Strum / open notes: D-pad up/down\nHero Power: [Y] | Whammy: right stick\n"
-        L"Game menus: D-pad up/down to navigate.\n[LB] select / [B] back / [START] pause.\n"
-        L"Auto Strum: release and press again to repeat notes.\n[Y] + [B]: open panel.\n\nChoose a mode below:";
-    if(!showPanel(user,epoch,"panel_controller_open",L"GHLController R5",
-        body,3,pt?portuguese:english,selected)) {
-        log("controller_dialog_failed_or_cancelled_start_available");return 0;
+    LONG mode=ghl::Original;
+    // XShowMessageBoxUI has a three-button limit. Keep both strum modes on
+    // the main panel and put the original guitar and language in its last option.
+    while(panelActive(epoch)) {
+        unsigned lang=ghl::language(onboarding);
+        LPCWSTR options[3][3]={
+            {L"Controller + Auto Strum",L"Controller + Manual Strum",L"Language / More"},
+            {L"Controle + Auto Strum",L"Controle + palhetada manual",L"Idioma / Mais"},
+            {L"Mando + Auto Strum",L"Mando + rasgueo manual",L"Idioma / Mas"}};
+        LPCWSTR bodies[]={
+            L"Developed by @heltonleiras\n\n"
+            L"BLACK (top): [LB]  [RB]  [X]\nWHITE (bottom): [LT]  [RT]  [A]\n"
+            L"Strum / open notes: D-pad up/down\nHero Power: [Y] | Whammy: right stick\n"
+            L"Game menus: D-pad up/down to navigate.\n[LB] select / [B] back / [START] pause.\n"
+            L"Auto Strum: release and press again to repeat notes.\n[Y] + [B]: open panel.\n\nChoose a mode below:",
+            L"Desenvolvido por @heltonleiras\n\n"
+            L"PRETAS (cima): [LB]  [RB]  [X]\nBRANCAS (baixo): [LT]  [RT]  [A]\n"
+            L"Palhetada / notas abertas: direcional cima/baixo\nHero Power: [Y] | Whammy: anal\u00f3gico direito\n"
+            L"Menus do jogo: direcional cima/baixo navega.\n[LB] seleciona / [B] volta / [START] pausa.\n"
+            L"Auto Strum: solte e pressione para repetir notas.\n[Y] + [B]: abrir painel.\n\nEscolha o modo abaixo:",
+            L"Desarrollado por @heltonleiras\n\n"
+            L"NEGRAS (arriba): [LB]  [RB]  [X]\nBLANCAS (abajo): [LT]  [RT]  [A]\n"
+            L"Rasgueo / notas abiertas: cruceta arriba/abajo\nHero Power: [Y] | Whammy: stick derecho\n"
+            L"Men\u00fas: cruceta arriba/abajo para navegar.\n[LB] elegir / [B] volver / [START] pausa.\n"
+            L"Auto Strum: suelta y pulsa de nuevo para repetir.\n[Y] + [B]: abrir panel.\n\nElige un modo:"};
+        if(!showPanel(user,epoch,"panel_controller_open",L"GHLController R5",bodies[lang],3,options[lang],selected))return 0;
+        if(selected<2) {mode=selected==0?ghl::AutoStrum:ghl::ManualStrum;break;}
+        if(!betweenPanels(user,epoch))return 0;
+        LPCWSTR more[3][3]={
+            {L"Change language",L"Original guitar / disable",L"Back"},
+            {L"Alterar idioma",L"Guitarra original / desativar",L"Voltar"},
+            {L"Cambiar idioma",L"Guitarra original / desactivar",L"Volver"}};
+        LPCWSTR moreBody[]={L"Change language or use the original guitar.",L"Altere o idioma ou use a guitarra original.",L"Cambia el idioma o usa la guitarra original."};
+        if(!showPanel(user,epoch,"panel_more_open",L"GHLController R5",moreBody[lang],3,more[lang],selected))return 0;
+        if(selected==1) {mode=ghl::Original;break;}
+        if(!betweenPanels(user,epoch))return 0;
+        if(selected==0) {
+            // Cancel leaves the previous language and controller mode intact.
+            if(!selectLanguage(user,epoch))return 0;
+        }
     }
-    LONG mode=selected==0 ? ghl::AutoStrum : selected==1 ? ghl::ManualStrum : ghl::Original;
+    if(!panelActive(epoch))return 0;
     // Wait for the native completion and let the closing animation settle before handing input back.
     delay(250);
     if(panelActive(epoch)) {
@@ -379,10 +356,10 @@ static DWORD WINAPI worker(LPVOID) {
     loaderState=(CurrentTitleFn)resolve("xam.xex",1191);
     execution=(ExecutionFn)resolve("xam.xex",640);
     sweepInstructions=(SweepFn)resolve("xboxkrnl.exe",171);
-    mountStorage();loadOnboarding();log("plugin_started_r5_stable");
+    mountStorage();log("plugin_started_r5_session_languages");
     if(!currentTitle || !loaderState || !execution || !sweepInstructions) { log("required_export_missing");return 0; }
     bool session=false,attempted=false,noticeAttempted=false,prompted[4]={false};bool latched[4]={false};
-    DWORD readyAt=0,lastInputLog=0,lastObservedTitle=0,lastObservedLoader=0xffffffff;
+    DWORD readyAt=0,lastInputLog=0,lastObservedTitle=0,lastObservedLoader=0xffffffff,setupEpoch=0;
     LONG loggedStart[4]={0},loggedAuto[4]={0};
     while(!stopRequested) {
         DWORD observedTitle=currentTitle(),observedLoader=loaderState();
@@ -412,6 +389,12 @@ static DWORD WINAPI worker(LPVOID) {
             delay(100);continue;
         }
         if(!session) { session=true;++activeEpoch;readyAt=GetTickCount();log("supported_title_entered"); }
+        // Reset only after any old title's UI thread has finished. This
+        // prevents a late completion from restoring the previous session's language.
+        if(!uiThread && setupEpoch!=activeEpoch) {
+            onboarding=ghl::SetupRequired;setupEpoch=activeEpoch;
+            log("panel_session_reset",setupEpoch);
+        }
         if(!attempted) {
             attempted=true;
             if(!hookWrappers())log("unsupported_signature_or_hook_failed");

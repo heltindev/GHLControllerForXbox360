@@ -1,11 +1,13 @@
 # GHLController R5 Stable — v1.0.0
 
-First public stable release of GHLController for Xbox 360.
+First public stable release of GHLController for Xbox 360, refreshed in place with three-language session setup.
 
 ## What's included
 - Standard gamepad support with the six-fret Guitar Hero Live layout.
 - Auto Strum, Manual Strum and Original Guitar modes.
-- English and Brazilian Portuguese configuration panels; persistent first-time setup.
+- English (default), Brazilian Portuguese and Spanish configuration panels.
+- Language choice and free-project notice appear at every game launch; selections last only for the current game session.
+- Last main-panel option: Language / More, with Change language, Original guitar / disable and Back.
 - English startup notification and Y + B options shortcut.
 - Game menus: D-pad up/down to navigate, LB to select, B to go back.
 - Open-source C++ project for Visual Studio 2010, under GPL-3.0.
@@ -13,8 +15,8 @@ First public stable release of GHLController for Xbox 360.
 ## Installation
 Download **GHLController.xex**, copy it to the internal HDD, select it in a free DashLaunch plugin slot, save launch.ini, and reboot. See the [illustrated installation guide](https://github.com/heltindev/GHLControllerForXbox360#installation--step-by-step).
 
-Supported profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706). RGH/JTAG only. Offline/local play recommended. The owner designated R5 stable after console testing; the final tutorial correction was tested on PC and validated as Retail XEX, not separately retested on hardware.
+Supported profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706). RGH/JTAG only. Offline/local play recommended. The owner designated R5 stable after console testing; the updated session-language build passed PC tests and Retail XEX validation; physical-console testing of the new flow is pending.
 
-SHA-256: `eef278b971bfadf6540be5865293febce7636c47482286797e8367e804919319`
+SHA-256: `b3c0c9e87949e69d1c5b8c38050a118441fa5822484371f0cce7e5e998fe21e1`
 
 Developed by **@heltonleiras**. Official downloads are completely free. If you paid for this plugin, we recommend requesting a refund from the seller.

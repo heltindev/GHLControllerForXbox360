@@ -24,23 +24,26 @@ static void checkNativeFixture(unsigned int version,const char* filename,unsigne
     assert(relativeBranch(p->state,p->stub+16,branch));
 }
 int main() {
-    assert(decodeOnboarding(-1)==SetupRequired);
-    assert(decodeOnboarding('x')==SetupRequired);
-    assert(!isPortuguese(SetupRequired) && !setupComplete(SetupRequired));
-    for(int i=EnglishPending;i<=PortugueseComplete;++i) {
-        Onboarding state=(Onboarding)i;
-        assert(decodeOnboarding(encodeOnboarding(state))==state);
-        assert(isPortuguese(state)==(state==PortuguesePending || state==PortugueseComplete));
-        assert(setupComplete(state)==(state==EnglishComplete || state==PortugueseComplete));
+    assert(language(SetupRequired)==English && !setupComplete(SetupRequired));
+    for(unsigned i=0;i<=Spanish;++i) {
+        Onboarding pending=selectLanguage(SetupRequired,i);
+        assert(language(pending)==(Language)i && !setupComplete(pending));
+        Onboarding complete=acknowledge(pending);
+        assert(setupComplete(complete) && language(complete)==(Language)i);
+        for(unsigned j=0;j<=Spanish;++j) {
+            Onboarding changed=selectLanguage(complete,j);
+            assert(setupComplete(changed) && language(changed)==(Language)j);
+        }
+        assert(selectLanguage(complete,99)==complete);
+        assert(shouldOpenPanel(false,true,pending,false));
+        assert(!shouldOpenPanel(false,true,complete,false));
+        assert(shouldOpenPanel(true,true,complete,true));
     }
+    assert(acknowledge(SetupRequired)==SetupRequired);
     assert(shouldOpenPanel(false,true,SetupRequired,false));
-    assert(shouldOpenPanel(false,true,EnglishPending,false));
-    assert(shouldOpenPanel(false,true,PortuguesePending,false));
-    assert(!shouldOpenPanel(false,true,EnglishComplete,false));
-    assert(shouldOpenPanel(false,false,PortugueseComplete,false));
-    assert(!shouldOpenPanel(true,false,EnglishPending,false));
-    assert(shouldOpenPanel(true,true,PortugueseComplete,true));
-    puts("PASS: persistent onboarding encoding, default English, pending notice, completed setup, START cannot bypass first setup");
+    assert(shouldOpenPanel(false,false,SpanishComplete,false));
+    assert(!shouldOpenPanel(true,false,SpanishPending,false));
+    puts("PASS: session setup, all three languages, notice acknowledgement, language switching, START cannot bypass setup");
     const char* fixtures[]={"../native/default.exe","../console/tu7-text.bin"};
     const unsigned int versions[]={6,0x706},bases[]={0x82000000,0x821d0000};
     for(int i=0;i<2;++i) {
