@@ -51,11 +51,11 @@ static PVOID resolve(const char* name,DWORD ordinal) {
 }
 static void log(const char* event,DWORD value=0) {
     if(!storage)return;
-    FILE* f=fopen("GHLModHdd:\\GuitarHeroLive\\log.txt","ab");
+    FILE* f=fopen("GHLModHdd:\\Plugin\\GHLController\\log.txt","ab");
     if(!f)return;
     fseek(f,0,SEEK_END);
     long n=ftell(f);
-    if(n>1024*1024) { fclose(f);f=fopen("GHLModHdd:\\GuitarHeroLive\\log.txt","wb");if(!f)return; }
+    if(n>1024*1024) { fclose(f);f=fopen("GHLModHdd:\\Plugin\\GHLController\\log.txt","wb");if(!f)return; }
     fprintf(f,"tick_ms=%lu event=%s value=%08lX\n",GetTickCount(),event,value);fclose(f);
 }
 static void mountStorage() {
@@ -67,8 +67,22 @@ static void mountStorage() {
     LONG status=ObCreateSymbolicLink(&a,&b);
     if(status<0 && status!=(LONG)0xc0000035)return;
     for(unsigned i=0;i<20 && !stopRequested;++i) {
-        storage=CreateDirectoryA("GHLModHdd:\\GuitarHeroLive",0)!=FALSE || GetLastError()==ERROR_ALREADY_EXISTS;
-        if(storage)return;
+        const char* parent="GHLModHdd:\\Plugin";
+        bool parentReady=CreateDirectoryA(parent,0)!=FALSE || GetLastError()==ERROR_ALREADY_EXISTS;
+        storage=parentReady && (CreateDirectoryA("GHLModHdd:\\Plugin\\GHLController",0)!=FALSE || GetLastError()==ERROR_ALREADY_EXISTS);
+        if(storage) {
+            // Remove only obsolete files created by our earlier persistent setup.
+            // Never clear the console cache, other plugin files or game data.
+            const char* legacy[]={"GHLModHdd:\\GuitarHeroLive\\panel-v1.cfg",
+                                  "GHLModHdd:\\GuitarHeroLive\\panel-v1.tmp",
+                                  "GHLModHdd:\\Plugin\\GHLController\\panel-v1.cfg",
+                                  "GHLModHdd:\\Plugin\\GHLController\\panel-v1.tmp"};
+            for(unsigned i=0;i<4;++i) {
+                if(DeleteFileA(legacy[i]))log("legacy_panel_cache_removed",i);
+                else { DWORD err=GetLastError();if(err!=ERROR_FILE_NOT_FOUND && err!=ERROR_PATH_NOT_FOUND)log("legacy_panel_cache_cleanup_failed",err); }
+            }
+            return;
+        }
         delay(100);
     }
 }
@@ -213,7 +227,7 @@ static bool showPanel(DWORD user,DWORD epoch,const char* stage,LPCWSTR title,
     XOVERLAPPED overlapped={0};
     overlapped.hEvent=CreateEvent(NULL,TRUE,FALSE,NULL);
     if(!overlapped.hEvent) { log("panel_event_failed",GetLastError());return false; }
-    log(stage,user);
+    log(stage,user);log("panel_button_count",count);
     DWORD rc=XShowMessageBoxUI(user,title,body,count,buttons,0,XMB_NOICON,&result,&overlapped);
     if(rc==ERROR_IO_PENDING) {
         DWORD bytes=0;rc=XGetOverlappedResult(&overlapped,&bytes,TRUE);
@@ -268,30 +282,35 @@ static DWORD chooseControllerBody(LPVOID parameter) {
     while(panelActive(epoch)) {
         unsigned lang=ghl::language(onboarding);
         LPCWSTR options[3][3]={
-            {L"Auto / Manual Strum",L"Original guitar / disable",L"Change language"},
-            {L"Auto / Manual Strum",L"Guitarra original / desativar",L"Alterar idioma"},
-            {L"Auto / Rasgueo manual",L"Guitarra original / desactivar",L"Cambiar idioma"}};
+            {L"Auto / Manual",L"Original guitar",L"Change language"},
+            {L"Auto / Manual",L"Guitarra original",L"Alterar idioma"},
+            {L"Auto / Manual",L"Guitarra original",L"Cambiar idioma"}};
+        // Compact text leaves room for all three native dialog buttons.
         LPCWSTR bodies[]={
-            L"Developed by @heltonleiras\n\n"
-            L"BLACK (top): [LB]  [RB]  [X]\nWHITE (bottom): [LT]  [RT]  [A]\n"
-            L"Strum / open notes: D-pad up/down\nHero Power: [Y] | Whammy: right stick\n"
-            L"Game menus: D-pad up/down to navigate.\n[LB] select / [B] back / [START] pause.\n"
-            L"Auto Strum: release and press again to repeat notes.\n[Y] + [B]: open panel.\n\nChoose a mode below:",
-            L"Desenvolvido por @heltonleiras\n\n"
-            L"PRETAS (cima): [LB]  [RB]  [X]\nBRANCAS (baixo): [LT]  [RT]  [A]\n"
-            L"Palhetada / notas abertas: direcional cima/baixo\nHero Power: [Y] | Whammy: anal\u00f3gico direito\n"
-            L"Menus do jogo: direcional cima/baixo navega.\n[LB] seleciona / [B] volta / [START] pausa.\n"
-            L"Auto Strum: solte e pressione para repetir notas.\n[Y] + [B]: abrir painel.\n\nEscolha o modo abaixo:",
-            L"Desarrollado por @heltonleiras\n\n"
-            L"NEGRAS (arriba): [LB]  [RB]  [X]\nBLANCAS (abajo): [LT]  [RT]  [A]\n"
-            L"Rasgueo / notas abiertas: cruceta arriba/abajo\nHero Power: [Y] | Whammy: stick derecho\n"
-            L"Men\u00fas: cruceta arriba/abajo para navegar.\n[LB] elegir / [B] volver / [START] pausa.\n"
-            L"Auto Strum: suelta y pulsa de nuevo para repetir.\n[Y] + [B]: abrir panel.\n\nElige un modo:"};
-        if(!showPanel(user,epoch,"panel_controller_open",L"GHLController R5",bodies[lang],3,options[lang],selected))return 0;
+            L"@heltonleiras | Free plugin\n"
+            L"BLACK: LB / RB / X | WHITE: LT / RT / A\n"
+            L"D-pad up/down: strum and menu navigation\n"
+            L"LB: select | B: back | START: pause\n"
+            L"Y: Hero Power | Right stick: Whammy\n"
+            L"Y+B: panel | Change language: last button",
+            L"@heltonleiras | Plugin gratuito\n"
+            L"PRETAS: LB / RB / X | BRANCAS: LT / RT / A\n"
+            L"Direcional cima/baixo: palhetada e menu\n"
+            L"LB: selecionar | B: voltar | START: pausa\n"
+            L"Y: Hero Power | Anal\u00f3gico direito: Whammy\n"
+            L"Y+B: painel | Alterar idioma: \u00faltimo bot\u00e3o",
+            L"@heltonleiras | Plugin gratuito\n"
+            L"NEGRAS: LB / RB / X | BLANCAS: LT / RT / A\n"
+            L"Cruceta arriba/abajo: rasgueo y men\u00fa\n"
+            L"LB: elegir | B: volver | START: pausa\n"
+            L"Y: Hero Power | Stick derecho: Whammy\n"
+            L"Y+B: panel | Cambiar idioma: \u00faltimo bot\u00f3n"};
+        if(!showPanel(user,epoch,"panel_controller_open_langfix",L"GHLController R5 - LANG FIX",bodies[lang],3,options[lang],selected))return 0;
         if(selected==1) {mode=ghl::Original;break;}
         if(!betweenPanels(user,epoch))return 0;
         if(selected==2) {
             // Direct language selection. Never alter the controller mode here.
+            log("panel_change_language_requested",lang);
             if(!selectLanguage(user,epoch))return 0;
             continue;
         }
@@ -300,9 +319,9 @@ static DWORD chooseControllerBody(LPVOID parameter) {
             {L"Controle + Auto Strum",L"Controle + palhetada manual",L"Voltar"},
             {L"Mando + Auto Strum",L"Mando + rasgueo manual",L"Volver"}};
         LPCWSTR modeBody[]={
-            L"Auto: press a fret to strum.\nManual: hold frets and strum with D-pad up/down.",
-            L"Auto: pressione uma nota para tocar.\nManual: segure as notas e use o direcional cima/baixo.",
-            L"Auto: pulsa una nota para tocar.\nManual: mant\u00e9n las notas y usa la cruceta arriba/abajo."};
+            L"Auto: release and press again for repeated notes.\nManual: hold frets and strum with D-pad up/down.",
+            L"Auto: solte e pressione para repetir notas.\nManual: segure as notas e use o direcional cima/baixo.",
+            L"Auto: suelta y pulsa de nuevo para repetir.\nManual: mant\u00e9n las notas y usa la cruceta arriba/abajo."};
         if(!showPanel(user,epoch,"panel_strum_modes_open",L"GHLController R5",modeBody[lang],3,strumModes[lang],selected))return 0;
         if(selected<2) {mode=selected==0?ghl::AutoStrum:ghl::ManualStrum;break;}
         if(!betweenPanels(user,epoch))return 0;
@@ -338,7 +357,7 @@ static DWORD WINAPI startupNotice(LPVOID) {
         if(!panelActive(uiEpoch))return 0;
         NotifyQueueFn notify=(NotifyQueueFn)resolve("xam.xex",656);
         if(!notify) { log("startup_toast_export_missing");return 0; }
-        static const WCHAR message[]=L"GHLController R5 starting. Press Y + B simultaneously to open the panel.";
+        static const WCHAR message[]=L"GHLController R5 LANG FIX. Press Y + B to open the panel.";
         // Global user index: do not depend on a signed-in Xbox Live profile.
         notify(0x22,0xff,XNOTIFY_SYSTEM,message,0);
         log("startup_toast_queued");
@@ -360,7 +379,7 @@ static DWORD WINAPI worker(LPVOID) {
     loaderState=(CurrentTitleFn)resolve("xam.xex",1191);
     execution=(ExecutionFn)resolve("xam.xex",640);
     sweepInstructions=(SweepFn)resolve("xboxkrnl.exe",171);
-    mountStorage();log("plugin_started_r5_direct_language");
+    mountStorage();log("plugin_started_r5_langfix");
     if(!currentTitle || !loaderState || !execution || !sweepInstructions) { log("required_export_missing");return 0; }
     bool session=false,attempted=false,noticeAttempted=false,prompted[4]={false};bool latched[4]={false};
     DWORD readyAt=0,lastInputLog=0,lastObservedTitle=0,lastObservedLoader=0xffffffff,setupEpoch=0;
