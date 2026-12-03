@@ -1,0 +1,13 @@
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "GHLController", "GHLController.vcxproj", "{620B3D27-F387-4C82-92C0-A767AB478440}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{620B3D27-F387-4C82-92C0-A767AB478440}.Release|Win32.ActiveCfg = Release|Win32
+		{620B3D27-F387-4C82-92C0-A767AB478440}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+EndGlobal
