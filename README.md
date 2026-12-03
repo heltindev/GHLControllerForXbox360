@@ -66,7 +66,7 @@ The game-menu controls above reflect the owner's physical-console testing; they 
 
 - **Controller + Auto Strum:** pressing a new fret generates an automatic strum. Release and press again for repeated notes. Use the D-pad for manual strums/open notes.
 - **Controller + Manual Strum:** hold the required fret(s), then press D-pad up or down to strum.
-- **Original guitar / disable:** select Language / More, then Original guitar / disable to turn off gamepad emulation for the selected player.
+- **Original guitar / disable:** select it directly in the main panel to turn off gamepad emulation for the selected player.
 
 ### Open the panel again
 
@@ -74,7 +74,7 @@ Press **Y + B simultaneously** while Guitar Hero Live is running. Release both b
 
 ### Change language during play
 
-Open the panel with Y+B, select **Language / More** (Idioma / Mais or Idioma / Mas), then **Change language** (Alterar idioma / Cambiar idioma). Select English, Brazilian Portuguese or Spanish. The main panel reopens in that language. The native dialog allows only three buttons, so Original guitar / disable is also in this submenu. The existing controller mode stays unchanged until you select a mode.
+Open the panel with Y+B and select the last button, **Change language** (Alterar idioma / Cambiar idioma). The three languages appear immediately: English, Brazilian Portuguese and Spanish. The main panel reopens in that language. The native dialog allows only three buttons, so the first button, Auto / Manual Strum, opens a submenu with Auto Strum, Manual Strum and Back. Original guitar / disable remains directly accessible from the main panel. Changing language does not change the active controller mode.
 
 ## Troubleshooting and uninstalling
 

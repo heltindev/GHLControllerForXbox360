@@ -208,7 +208,7 @@ static bool panelActive(DWORD epoch) {
 static bool showPanel(DWORD user,DWORD epoch,const char* stage,LPCWSTR title,
                       LPCWSTR body,DWORD count,LPCWSTR* buttons,DWORD& selection) {
     selection=0xffffffff;
-    if(!panelActive(epoch))return false;
+    if(!panelActive(epoch) || count==0 || count>XMB_MAXBUTTONS)return false;
     MESSAGEBOX_RESULT result={0};result.dwButtonPressed=0xffffffff;
     XOVERLAPPED overlapped={0};
     overlapped.hEvent=CreateEvent(NULL,TRUE,FALSE,NULL);
@@ -263,14 +263,14 @@ static DWORD chooseControllerBody(LPVOID parameter) {
         if(!betweenPanels(user,epoch))return 0;
     }
     LONG mode=ghl::Original;
-    // XShowMessageBoxUI has a three-button limit. Keep both strum modes on
-    // the main panel and put the original guitar and language in its last option.
+    // XMB_MAXBUTTONS is 3. Group the controller modes so the last main-panel
+    // button opens the language picker directly, without an intermediate menu.
     while(panelActive(epoch)) {
         unsigned lang=ghl::language(onboarding);
         LPCWSTR options[3][3]={
-            {L"Controller + Auto Strum",L"Controller + Manual Strum",L"Language / More"},
-            {L"Controle + Auto Strum",L"Controle + palhetada manual",L"Idioma / Mais"},
-            {L"Mando + Auto Strum",L"Mando + rasgueo manual",L"Idioma / Mas"}};
+            {L"Auto / Manual Strum",L"Original guitar / disable",L"Change language"},
+            {L"Auto / Manual Strum",L"Guitarra original / desativar",L"Alterar idioma"},
+            {L"Auto / Rasgueo manual",L"Guitarra original / desactivar",L"Cambiar idioma"}};
         LPCWSTR bodies[]={
             L"Developed by @heltonleiras\n\n"
             L"BLACK (top): [LB]  [RB]  [X]\nWHITE (bottom): [LT]  [RT]  [A]\n"
@@ -288,20 +288,24 @@ static DWORD chooseControllerBody(LPVOID parameter) {
             L"Men\u00fas: cruceta arriba/abajo para navegar.\n[LB] elegir / [B] volver / [START] pausa.\n"
             L"Auto Strum: suelta y pulsa de nuevo para repetir.\n[Y] + [B]: abrir panel.\n\nElige un modo:"};
         if(!showPanel(user,epoch,"panel_controller_open",L"GHLController R5",bodies[lang],3,options[lang],selected))return 0;
-        if(selected<2) {mode=selected==0?ghl::AutoStrum:ghl::ManualStrum;break;}
-        if(!betweenPanels(user,epoch))return 0;
-        LPCWSTR more[3][3]={
-            {L"Change language",L"Original guitar / disable",L"Back"},
-            {L"Alterar idioma",L"Guitarra original / desativar",L"Voltar"},
-            {L"Cambiar idioma",L"Guitarra original / desactivar",L"Volver"}};
-        LPCWSTR moreBody[]={L"Change language or use the original guitar.",L"Altere o idioma ou use a guitarra original.",L"Cambia el idioma o usa la guitarra original."};
-        if(!showPanel(user,epoch,"panel_more_open",L"GHLController R5",moreBody[lang],3,more[lang],selected))return 0;
         if(selected==1) {mode=ghl::Original;break;}
         if(!betweenPanels(user,epoch))return 0;
-        if(selected==0) {
-            // Cancel leaves the previous language and controller mode intact.
+        if(selected==2) {
+            // Direct language selection. Never alter the controller mode here.
             if(!selectLanguage(user,epoch))return 0;
+            continue;
         }
+        LPCWSTR strumModes[3][3]={
+            {L"Controller + Auto Strum",L"Controller + Manual Strum",L"Back"},
+            {L"Controle + Auto Strum",L"Controle + palhetada manual",L"Voltar"},
+            {L"Mando + Auto Strum",L"Mando + rasgueo manual",L"Volver"}};
+        LPCWSTR modeBody[]={
+            L"Auto: press a fret to strum.\nManual: hold frets and strum with D-pad up/down.",
+            L"Auto: pressione uma nota para tocar.\nManual: segure as notas e use o direcional cima/baixo.",
+            L"Auto: pulsa una nota para tocar.\nManual: mant\u00e9n las notas y usa la cruceta arriba/abajo."};
+        if(!showPanel(user,epoch,"panel_strum_modes_open",L"GHLController R5",modeBody[lang],3,strumModes[lang],selected))return 0;
+        if(selected<2) {mode=selected==0?ghl::AutoStrum:ghl::ManualStrum;break;}
+        if(!betweenPanels(user,epoch))return 0;
     }
     if(!panelActive(epoch))return 0;
     // Wait for the native completion and let the closing animation settle before handing input back.
@@ -356,7 +360,7 @@ static DWORD WINAPI worker(LPVOID) {
     loaderState=(CurrentTitleFn)resolve("xam.xex",1191);
     execution=(ExecutionFn)resolve("xam.xex",640);
     sweepInstructions=(SweepFn)resolve("xboxkrnl.exe",171);
-    mountStorage();log("plugin_started_r5_session_languages");
+    mountStorage();log("plugin_started_r5_direct_language");
     if(!currentTitle || !loaderState || !execution || !sweepInstructions) { log("required_export_missing");return 0; }
     bool session=false,attempted=false,noticeAttempted=false,prompted[4]={false};bool latched[4]={false};
     DWORD readyAt=0,lastInputLog=0,lastObservedTitle=0,lastObservedLoader=0xffffffff,setupEpoch=0;
