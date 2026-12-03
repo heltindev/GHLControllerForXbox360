@@ -47,24 +47,33 @@ int main() {
     assert(shouldOpenPanel(false,false,SpanishComplete,false));
     assert(!shouldOpenPanel(true,false,SpanishPending,false));
     puts("PASS: session setup, all three languages, notice acknowledgement, language switching, START cannot bypass setup");
-    // R6 regression guard: the panel where the controller mode is chosen must
-    // always expose "Change language" as its last (3rd) native button, in all
-    // three languages, and the dialog text must stay short enough to show it.
-    assert(MainButtonCount==3 && ButtonStrum==0 && ButtonOriginal==1 && ButtonLanguage==2);
+    // Panel guard: exactly two separate buttons (Auto / Manual), no language and
+    // no "original guitar" button, and a body that stays readable.
+    assert(MainButtonCount==2 && ButtonAuto==0 && ButtonManual==1);
     for(unsigned lang=0;lang<=Spanish;++lang) {
         const wchar_t** labels=mainLabels(lang);
-        for(unsigned i=0;i<(unsigned)MainButtonCount;++i)assert(labels[i] && labels[i][0]);
+        for(unsigned i=0;i<(unsigned)MainButtonCount;++i) {
+            assert(labels[i] && labels[i][0]);
+            assert(!wcsstr(labels[i],L"idioma") && !wcsstr(labels[i],L"anguage") && !wcsstr(labels[i],L"riginal"));
+        }
+        assert(wcsstr(labels[ButtonAuto],L"Auto") && wcsstr(labels[ButtonManual],L"anual"));
+        assert(wcscmp(labels[ButtonAuto],labels[ButtonManual])!=0);
         const wchar_t* body=mainBody(lang);
-        unsigned lines=1;for(const wchar_t* c=body;*c;++c)if(*c==L'\n')++lines;
-        assert(lines<=6 && wcslen(body)<400);
-        assert(mainTitle() && languageTitle());
+        unsigned lines=1,blanks=0,run=0,longest=0;
+        for(const wchar_t* c=body;;++c) {
+            if(*c==L'\n' || *c==0) { if(run==0)++blanks;if(run>longest)longest=run;run=0;if(*c==0)break;++lines; }
+            else ++run;
+        }
+        assert(lines<=12 && blanks==2 && longest<=60);
+        assert(wcsstr(body,L"[LB]") && wcsstr(body,L"[RT]") && wcsstr(body,L"[Y] + [B]") && wcsstr(body,L"@heltonleiras"));
+        assert(!wcsstr(body,L"R6") && !wcsstr(body,L"LANG FIX"));
     }
-    assert(wcscmp(mainLabels(English)[ButtonLanguage],L"Change language")==0);
-    assert(wcscmp(mainLabels(Portuguese)[ButtonLanguage],L"Alterar idioma")==0);
-    assert(wcscmp(mainLabels(Spanish)[ButtonLanguage],L"Cambiar idioma")==0);
-    assert(wcscmp(mainLabels(English)[ButtonLanguage],mainLabels(Portuguese)[ButtonLanguage])!=0);
+    assert(wcscmp(mainLabels(English)[ButtonAuto],L"Controller + Auto Strum")==0);
+    assert(wcscmp(mainLabels(English)[ButtonManual],L"Controller + Manual Strum")==0);
     // Out-of-range language falls back to English instead of reading past the table.
     assert(mainLabels(99)==mainLabels(English) && mainBody(99)==mainBody(English));
+    assert(wcscmp(mainTitle(),L"GHLController R5")==0);
+    // The startup language picker still offers all three languages.
     const wchar_t** names=languageNames();
     assert(wcscmp(names[0],L"English")==0 && wcsstr(names[1],L"Portugu") && wcsstr(names[2],L"Espa"));
     // Cache cleanup may delete ONLY the old panel-state files, never XEX/backups/log.
@@ -76,7 +85,7 @@ int main() {
         assert(strcmp(path+n-12,"panel-v1.cfg")==0 || strcmp(path+n-12,"panel-v1.tmp")==0);
         assert(!strstr(path,".xex") && !strstr(path,"log.txt") && !strstr(path,"backup"));
     }
-    puts("PASS: R6 main panel keeps Change language as last button in EN/PT/ES, text fits, cache cleanup limited to old panel-v1 files");
+    puts("PASS: two separate Auto/Manual buttons in EN/PT/ES, no language/original buttons, readable body, cache cleanup limited to old panel-v1 files");
     const char* fixtures[]={"../native/default.exe","../console/tu7-text.bin"};
     const unsigned int versions[]={6,0x706},bases[]={0x82000000,0x821d0000};
     for(int i=0;i<2;++i) {

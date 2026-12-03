@@ -10,9 +10,9 @@ Developed by **@heltonleiras** ([GitHub: heltindev](https://github.com/heltindev
 
 - Six-fret mapping for a standard Xbox 360 gamepad.
 - Auto Strum and Manual Strum modes.
-- Original guitar mode to disable controller emulation.
+- Physical guitars pass through without gamepad translation.
 - Native configuration panel in **English (default)**, **Brazilian Portuguese**, and **Spanish**.
-- Language and free-project acknowledgement are session-only. Both screens appear on each new game launch; change language at any time via the panel.
+- Language and free-project acknowledgement are session-only. Both screens appear on each new game launch; the selected language is kept for that session.
 - Startup notification in English and **Y + B** shortcut to reopen the panel.
 - Open source under [GPL-3.0](LICENSE).
 
@@ -66,25 +66,26 @@ The game-menu controls above reflect the owner's physical-console testing; they 
 
 - **Controller + Auto Strum:** pressing a new fret generates an automatic strum. Release and press again for repeated notes. Use the D-pad for manual strums/open notes.
 - **Controller + Manual Strum:** hold the required fret(s), then press D-pad up or down to strum.
-- **Original guitar:** select it directly in the main panel to turn off gamepad emulation for the selected player.
+The panel offers only these two modes. Physical guitars pass through automatically; to disable the plugin for gamepads, remove its DashLaunch slot and restart the console.
 
 ### Open the panel again
 
-Press **Y + B simultaneously** while Guitar Hero Live is running. Release both buttons before opening the panel again. Select a mode and close the system dialog normally. The English startup notification requests the same shortcut.
+Press **Y + B simultaneously** while Guitar Hero Live is running. Release both buttons before opening the panel again. Select either mode to close the dialog, or press B to cancel without changing the mode. The English startup notification requests the same shortcut.
 
-### Change language during play
+### Language and setup
 
-Open the panel with Y+B and select the last button, **Change language** (Alterar idioma / Cambiar idioma). The three languages appear immediately: English, Brazilian Portuguese and Spanish. The main panel reopens in that language. The native dialog allows only three buttons, so the first button, Auto / Manual, opens a submenu with Auto Strum, Manual Strum and Back. Original guitar remains directly accessible from the main panel. Changing language does not change the active controller mode.
+Choose English, Brazilian Portuguese or Spanish when the game starts, then acknowledge the free-project notice. To change the language, exit the game and launch it again. Y+B opens only the two-button controller panel within the current session.
 
+## Updating an existing installation
 
-## Language panel hotfix (R6 IDIOMA)
+Replace the XEX in the exact active DashLaunch slot and fully power-cycle the console. The panel title is **GHLController R5** and the English startup notification is unchanged. Identify this build by its two separate mode buttons or the log event `plugin_started_r6_two_buttons` in `Hdd1:\Plugin\GHLController\log.txt`.
 
-The current XEX has the visible title **GHLController R6 - IDIOMA**. Its compact three-button panel ends with Change language / Alterar idioma / Cambiar idioma. Replace the XEX in the exact active DashLaunch slot, save if its path changes, and fully power-cycle the console (returning to the dashboard alone does not reload a resident plugin). Avoid loading duplicate copies. Diagnostic logs are now written to `Hdd1:\Plugin\GHLController\log.txt` (Hdd: in DashLaunch). No game or system cache is cleared. R6 uses shared, tested panel labels and an explicit three-button layout in all three languages. It removes only six legacy panel-state files (panel-v1.cfg and panel-v1.tmp in the old GuitarHeroLive directory, Plugin/GHLController and Plugin). The SDK build and host tests passed; physical-console confirmation is pending.
+Only six legacy panel-state paths are cleaned (panel-v1.cfg and panel-v1.tmp in GuitarHeroLive, Plugin/GHLController and Plugin). No game/system cache, XEX, backup or log file is deleted by this cleanup.
 
 ## Troubleshooting and uninstalling
 
 - **Nothing happens:** check the XEX path, free plugin slot, active launch.ini, full reboot, and supported game media/version. Check that the controller is connected.
-- **Controls do not work:** open the panel with Y+B and select an emulation mode; release the buttons before playing. The original guitar mode intentionally disables the adapter.
+- **Controls do not work:** open the panel with Y+B and select an emulation mode; release the buttons before playing.
 - **Reset language/setup:** exit the game and launch it again. Language is kept in RAM for the current game session. Obsolete panel-v1.cfg and panel-v1.tmp files created by earlier builds are removed automatically at plugin startup; other console caches are untouched.
 - **Remove the plugin:** clear its slot in DashLaunch, save launch.ini, and reboot. Then delete the XEX if desired. Do not unload the resident module while the game is running.
 - **Boot issue:** use your established DashLaunch plugin recovery method or restore the backed-up launch.ini. Seek experienced help if you cannot reach the dashboard.
@@ -107,7 +108,7 @@ The validated Retail-format XEX is generated at `controller/Release/GHLControlle
 
 ## Release status
 
-R6 IDIOMA refreshes the first public release (v1.0.0), designated stable by the project owner after console testing of the preceding R5 behavior. The v1.0.0 language/session refresh passed PC regression tests, Visual Studio 2010 project build and Retail-format inspection; the updated binary still needs physical-console validation. Compatibility is limited to the verified profiles listed above.
+The v1.0.0 release now contains the simplified two-button panel, with the visible R5 title. PC regression tests and real Xbox 360 SDK compilation and Retail-format validation passed. The new panel still needs physical-console confirmation. Compatibility is limited to the verified profiles listed above.
 
 ## License and disclaimer
 

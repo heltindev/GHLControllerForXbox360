@@ -276,34 +276,12 @@ static DWORD chooseControllerBody(LPVOID parameter) {
         log("panel_free_notice_acknowledged",lang);
         if(!betweenPanels(user,epoch))return 0;
     }
-    LONG mode=ghl::Original;
-    // XMB_MAXBUTTONS is 3. Group the controller modes so the last main-panel
-    // button opens the language picker directly, without an intermediate menu.
-    while(panelActive(epoch)) {
-        unsigned lang=ghl::language(onboarding);
-        // Native dialogs hold at most 3 buttons. The last one is ALWAYS the
-        // language picker (English / Portugues / Espanol), reached directly.
-        if(!showPanel(user,epoch,"panel_controller_open_r6",ghl::mainTitle(),ghl::mainBody(lang),ghl::MainButtonCount,ghl::mainLabels(lang),selected))return 0;
-        if(selected==ghl::ButtonOriginal) {mode=ghl::Original;break;}
-        if(!betweenPanels(user,epoch))return 0;
-        if(selected==ghl::ButtonLanguage) {
-            // Direct language selection. Never alter the controller mode here.
-            log("panel_change_language_requested",lang);
-            if(!selectLanguage(user,epoch))return 0;
-            continue;
-        }
-        LPCWSTR strumModes[3][3]={
-            {L"Controller + Auto Strum",L"Controller + Manual Strum",L"Back"},
-            {L"Controle + Auto Strum",L"Controle + palhetada manual",L"Voltar"},
-            {L"Mando + Auto Strum",L"Mando + rasgueo manual",L"Volver"}};
-        LPCWSTR modeBody[]={
-            L"Auto: release and press again for repeated notes.\nManual: hold frets and strum with D-pad up/down.",
-            L"Auto: solte e pressione para repetir notas.\nManual: segure as notas e use o direcional cima/baixo.",
-            L"Auto: suelta y pulsa de nuevo para repetir.\nManual: mant\u00e9n las notas y usa la cruceta arriba/abajo."};
-        if(!showPanel(user,epoch,"panel_strum_modes_open",ghl::mainTitle(),modeBody[lang],3,strumModes[lang],selected))return 0;
-        if(selected<2) {mode=selected==0?ghl::AutoStrum:ghl::ManualStrum;break;}
-        if(!betweenPanels(user,epoch))return 0;
-    }
+    // Two separate native buttons. The player picks the controller mode directly;
+    // there is no language button here and no "original guitar" button.
+    const unsigned panelLang=ghl::language(onboarding);
+    if(!showPanel(user,epoch,"panel_controller_open",ghl::mainTitle(),ghl::mainBody(panelLang),ghl::MainButtonCount,ghl::mainLabels(panelLang),selected))return 0;
+    LONG mode=selected==ghl::ButtonAuto?ghl::AutoStrum:ghl::ManualStrum;
+    log("panel_mode_selected",selected);
     if(!panelActive(epoch))return 0;
     // Wait for the native completion and let the closing animation settle before handing input back.
     delay(250);
@@ -335,7 +313,7 @@ static DWORD WINAPI startupNotice(LPVOID) {
         if(!panelActive(uiEpoch))return 0;
         NotifyQueueFn notify=(NotifyQueueFn)resolve("xam.xex",656);
         if(!notify) { log("startup_toast_export_missing");return 0; }
-        static const WCHAR message[]=L"GHLController R6 IDIOMA. Press Y + B to open the panel.";
+        static const WCHAR message[]=L"GHLController R5 starting. Press Y + B simultaneously to open the panel.";
         // Global user index: do not depend on a signed-in Xbox Live profile.
         notify(0x22,0xff,XNOTIFY_SYSTEM,message,0);
         log("startup_toast_queued");
@@ -357,7 +335,7 @@ static DWORD WINAPI worker(LPVOID) {
     loaderState=(CurrentTitleFn)resolve("xam.xex",1191);
     execution=(ExecutionFn)resolve("xam.xex",640);
     sweepInstructions=(SweepFn)resolve("xboxkrnl.exe",171);
-    mountStorage();log("plugin_started_r6_idioma");
+    mountStorage();log("plugin_started_r6_two_buttons");
     if(!currentTitle || !loaderState || !execution || !sweepInstructions) { log("required_export_missing");return 0; }
     bool session=false,attempted=false,noticeAttempted=false,prompted[4]={false};bool latched[4]={false};
     DWORD readyAt=0,lastInputLog=0,lastObservedTitle=0,lastObservedLoader=0xffffffff,setupEpoch=0;

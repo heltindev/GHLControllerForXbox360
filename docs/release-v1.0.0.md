@@ -1,26 +1,27 @@
-# GHLController R6 IDIOMA — v1.0.0
+# GHLController R5 - v1.0.0
 
-First public stable release of GHLController for Xbox 360, refreshed in place with three-language session setup.
+The existing release has been refreshed with the simplified two-button panel.
 
 ## What's included
-- Standard gamepad support with the six-fret Guitar Hero Live layout.
-- Auto Strum, Manual Strum and Original Guitar modes.
-- English (default), Brazilian Portuguese and Spanish configuration panels.
-- Language choice and free-project notice appear at every game launch; selections last only for the current game session.
-- Last main-panel option: Change language (Alterar idioma / Cambiar idioma), opening the three-language picker directly. Auto / Manual opens the mode submenu; Original guitar stays on the main panel.
-- English startup notification and Y + B options shortcut.
-- Game menus: D-pad up/down to navigate, LB to select, B to go back.
-- Open-source C++ project for Visual Studio 2010, under GPL-3.0.
 
-## Installation
-Download **GHLController.xex**, copy it to the internal HDD, select it in a free DashLaunch plugin slot, save launch.ini, and reboot. See the [illustrated installation guide](https://github.com/heltindev/GHLControllerForXbox360#installation--step-by-step).
+- Six-fret gamepad mapping for Guitar Hero Live on Xbox 360.
+- Two separate buttons: Controller + Auto Strum and Controller + Manual Strum.
+- English (default), Brazilian Portuguese and Spanish setup at every new game session, followed by the free-project notice.
+- Clear, grouped controller instructions and developer credit in each language.
+- Y+B opens the panel; B cancels without changing the selected mode.
+- Original R5 panel title and English startup notification restored.
+- Physical guitars pass through; no disable or language-change button in the main panel.
+- Legacy panel-state cleanup limited to six known files. Diagnostic log: `Hdd1:\Plugin\GHLController\log.txt`.
+- Open-source Visual Studio 2010 project, GPL-3.0.
 
-Supported profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706). RGH/JTAG only. Offline/local play recommended. The owner designated R5 stable after console testing; the updated session-language build passed PC tests and Retail XEX validation; physical-console testing of the new flow is pending.
+## Installation and updates
 
-SHA-256: `ee08ce6e0fcd80e7a36eeca4359294873709a18b5e817367823e8c25e15aa949`
+Download **GHLController.xex** and copy it to `Hdd1:\Plugin\GHLController.xex` (or the exact existing DashLaunch plugin path). Save launch.ini if the path changes and fully power-cycle the console. See the [illustrated installation guide](https://github.com/heltindev/GHLControllerForXbox360#installation--step-by-step).
 
-Developed by **@heltonleiras**. Official downloads are completely free. If you paid for this plugin, we recommend requesting a refund from the seller.
+To verify the update, check for two separate mode buttons or `plugin_started_r6_two_buttons` in the log.
 
-## Language panel hotfix (R6 IDIOMA)
+Supported profiles: Title ID 41560920, Media ID 7B22125D, base version 6 and TU7 (0x706). RGH/JTAG only; offline/local play recommended. Host tests and the real SDK build passed, including Retail-format inspection. Physical-console validation of the new panel is pending.
 
-The current XEX has the visible title **GHLController R6 - IDIOMA**. Its compact three-button panel ends with Change language / Alterar idioma / Cambiar idioma. Replace the XEX in the exact active DashLaunch slot, save if its path changes, and fully power-cycle the console (returning to the dashboard alone does not reload a resident plugin). Avoid loading duplicate copies. Diagnostic logs are now written to `Hdd1:\Plugin\GHLController\log.txt` (Hdd: in DashLaunch). No game or system cache is cleared. R6 uses shared, tested panel labels and an explicit three-button layout in all three languages. It removes only six legacy panel-state files (panel-v1.cfg and panel-v1.tmp in the old GuitarHeroLive directory, Plugin/GHLController and Plugin). The SDK build and host tests passed; physical-console confirmation is pending.
+SHA-256: `74a5da639be69ff313838d0ad1dde4878777f1045d8831cdcd6e9127d69dbc41`
+
+Developed by **@heltonleiras**. Official downloads are free. If you paid for this plugin, we recommend requesting a refund from the seller.
