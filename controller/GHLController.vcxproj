@@ -15,6 +15,6 @@
     <NMakePreprocessorDefinitions>_XBOX;_XBOX_VER=200</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(XDK_ROOT)\include\xbox</NMakeIncludeSearchPath>
   </PropertyGroup>
-  <ItemGroup><ClCompile Include="plugin.cpp"/><ClInclude Include="input_adapter.h"/><ClInclude Include="native_profiles.h"/><ClInclude Include="panel_setup.h"/><None Include="plugin.xml"/><None Include="build.ps1"/><None Include="test.ps1"/><None Include="adapter_tests.cpp"/><None Include="verify_retail.py"/></ItemGroup>
+  <ItemGroup><ClCompile Include="plugin.cpp"/><ClInclude Include="input_adapter.h"/><ClInclude Include="native_profiles.h"/><ClInclude Include="panel_setup.h"/><ClInclude Include="panel_text.h"/><None Include="plugin.xml"/><None Include="build.ps1"/><None Include="test.ps1"/><None Include="adapter_tests.cpp"/><None Include="verify_retail.py"/></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

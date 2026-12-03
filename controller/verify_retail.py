@@ -9,7 +9,7 @@ encryption,compression=struct.unpack_from('>HH',b,headers[0x3ff]+4)
 assert encryption==0 and compression in (0,1), 'Retail output must be unencrypted, without LZX compression'
 assert b[u32(8):u32(8)+2]==b'MZ', 'The base image is not plaintext PE data'
 assert headers[0x10201]==0x91e00000, 'Unexpected system module base'
-result=dict(build='r5-stable',file=str(p.resolve()),sha256=hashlib.sha256(b).hexdigest(),
+result=dict(build='r6-idioma',file=str(p.resolve()),sha256=hashlib.sha256(b).hexdigest(),
             encryption=encryption,compression=compression,module_flags=hex(u32(4)),size=len(b))
 Path('build/retail-verification.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
 print('PASS: Retail inspection, unencrypted system DLL, load address, module flags')

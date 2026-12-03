@@ -77,9 +77,9 @@ Press **Y + B simultaneously** while Guitar Hero Live is running. Release both b
 Open the panel with Y+B and select the last button, **Change language** (Alterar idioma / Cambiar idioma). The three languages appear immediately: English, Brazilian Portuguese and Spanish. The main panel reopens in that language. The native dialog allows only three buttons, so the first button, Auto / Manual, opens a submenu with Auto Strum, Manual Strum and Back. Original guitar remains directly accessible from the main panel. Changing language does not change the active controller mode.
 
 
-## Language panel hotfix (LANG FIX)
+## Language panel hotfix (R6 IDIOMA)
 
-The current XEX has the visible title **GHLController R5 - LANG FIX**. Its compact three-button panel ends with Change language / Alterar idioma / Cambiar idioma. Replace the XEX in the exact active DashLaunch slot, save if its path changes, and fully power-cycle the console (returning to the dashboard alone does not reload a resident plugin). Avoid loading duplicate copies. Diagnostic logs are now written to `Hdd1:\Plugin\GHLController\log.txt` (Hdd: in DashLaunch). No game or system cache is cleared. The hotfix passed host tests and Retail-format validation; physical-console confirmation is pending.
+The current XEX has the visible title **GHLController R6 - IDIOMA**. Its compact three-button panel ends with Change language / Alterar idioma / Cambiar idioma. Replace the XEX in the exact active DashLaunch slot, save if its path changes, and fully power-cycle the console (returning to the dashboard alone does not reload a resident plugin). Avoid loading duplicate copies. Diagnostic logs are now written to `Hdd1:\Plugin\GHLController\log.txt` (Hdd: in DashLaunch). No game or system cache is cleared. R6 uses shared, tested panel labels and an explicit three-button layout in all three languages. It removes only six legacy panel-state files (panel-v1.cfg and panel-v1.tmp in the old GuitarHeroLive directory, Plugin/GHLController and Plugin). The SDK build and host tests passed; physical-console confirmation is pending.
 
 ## Troubleshooting and uninstalling
 
@@ -107,7 +107,7 @@ The validated Retail-format XEX is generated at `controller/Release/GHLControlle
 
 ## Release status
 
-R5 Stable is the first public release (v1.0.0), designated stable by the project owner after console testing of the preceding R5 behavior. The v1.0.0 language/session refresh passed PC regression tests, Visual Studio 2010 project build and Retail-format inspection; the updated binary still needs physical-console validation. Compatibility is limited to the verified profiles listed above.
+R6 IDIOMA refreshes the first public release (v1.0.0), designated stable by the project owner after console testing of the preceding R5 behavior. The v1.0.0 language/session refresh passed PC regression tests, Visual Studio 2010 project build and Retail-format inspection; the updated binary still needs physical-console validation. Compatibility is limited to the verified profiles listed above.
 
 ## License and disclaimer
 
